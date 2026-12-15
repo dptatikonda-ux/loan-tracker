@@ -2,76 +2,695 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
-  <title>Loan Principal & 2 Rs Interest Statement</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Loan Repayment & 2 Rs Interest Statement</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --ink: #0f172a;
+      --ink-soft: #475569;
+      --ink-muted: #94a3b8;
+      --line: #e2e8f0;
+      --emerald: #059669;
+      --emerald-bg: #ecfdf5;
+      --emerald-border: #a7f3d0;
+      --indigo: #2563eb;
+      --indigo-bg: #eff6ff;
+      --amber: #d97706;
+      --rose: #e11d48;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 10px 25px -5px rgba(15, 23, 42, 0.06), 0 4px 10px -3px rgba(15, 23, 42, 0.04);
+      --radius: 16px;
     }
-    html, body {
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      background-color: #0f172a;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+      padding-bottom: 56px;
+      -webkit-font-smoothing: antialiased;
     }
-    .loader {
-      position: fixed;
-      inset: 0;
+
+    .hero {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: #fff;
+      padding: 24px 16px 64px;
+    }
+    .hero-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+    }
+    .brand-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #34d399;
+      background: rgba(16, 185, 129, 0.14);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    .hero h1 { font-size: 1.35rem; font-weight: 800; letter-spacing: -0.02em; }
+    .hero p { font-size: 0.85rem; color: #cbd5e1; margin-top: 2px; }
+
+    .mode-pill {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(8px);
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+    .mode-label { font-size: 0.78rem; font-weight: 600; color: #e2e8f0; }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.82rem;
+      padding: 9px 14px;
+      transition: all 0.15s ease;
+    }
+    button:active { transform: scale(0.98); }
+    .btn-emerald { background: #10b981; color: #fff; }
+    .btn-emerald:hover { background: #059669; }
+    .btn-light { background: #fff; color: var(--ink); border: 1px solid var(--line); }
+    .btn-ghost { background: rgba(255,255,255,0.14); color: #fff; }
+    .btn-sm { padding: 6px 12px; font-size: 0.76rem; border-radius: 999px; }
+
+    .container {
+      max-width: 1080px;
+      margin: -42px auto 0;
+      padding: 0 16px;
       display: flex;
       flex-direction: column;
+      gap: 20px;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(225px, 1fr));
+      gap: 14px;
+    }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-md);
+    }
+    .kpi-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-soft);
+    }
+    .kpi-val {
+      font-size: 1.6rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin: 8px 0 4px;
+    }
+    .kpi-desc { font-size: 0.78rem; color: var(--ink-soft); }
+    .c-emerald { color: var(--emerald); }
+    .c-indigo { color: var(--indigo); }
+    .c-amber { color: var(--amber); }
+
+    .explainer-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+    }
+    .step-box { display: flex; gap: 12px; align-items: flex-start; }
+    .step-num {
+      width: 26px; height: 26px; border-radius: 8px;
+      background: var(--indigo-bg); color: var(--indigo);
+      font-weight: 800; font-size: 0.8rem;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; margin-top: 2px;
+    }
+    .step-box h4 { font-size: 0.86rem; font-weight: 700; color: var(--ink); }
+    .step-box p { font-size: 0.79rem; color: var(--ink-soft); margin-top: 2px; }
+
+    .progress-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      box-shadow: var(--shadow-sm);
+    }
+    .progress-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.84rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .progress-track { height: 10px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #10b981, #059669);
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    .borrower-bar {
+      display: none;
+      background: var(--emerald-bg);
+      border: 1px solid var(--emerald-border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .borrower-bar.open { display: flex; }
+
+    .charts-grid {
+      display: grid;
+      grid-template-columns: 1.6fr 1fr;
+      gap: 16px;
+    }
+    @media (max-width: 820px) { .charts-grid { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+    .card-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .card-title { font-size: 1rem; font-weight: 800; color: var(--ink); }
+    .card-sub { font-size: 0.8rem; color: var(--ink-soft); }
+    .chart-wrap { position: relative; height: 245px; width: 100%; }
+
+    .table-scroll { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; min-width: 680px; }
+    th, td { padding: 12px 14px; text-align: right; border-bottom: 1px solid var(--line); }
+    th:first-child, td:first-child,
+    th:last-child, td:last-child { text-align: left; }
+    th {
+      background: #f8fafc;
+      color: var(--ink-soft);
+      font-weight: 700;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    tr.row-paid { background: #ffffff; }
+    tr.row-future { background: #fafafa; color: var(--ink-muted); }
+
+    .pill-paid {
+      display: inline-block;
+      background: var(--emerald-bg);
+      color: var(--emerald);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.78rem;
+    }
+
+    input[type="number"], input[type="text"], input[type="password"] {
+      font-family: inherit;
+      padding: 6px 9px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      background: #fff;
+      color: var(--ink);
+    }
+    input[type="number"] { text-align: right; max-width: 125px; font-weight: 700; }
+
+    .modal-bg {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.6);
+      backdrop-filter: blur(4px);
+      z-index: 50;
       align-items: center;
       justify-content: center;
-      color: #f8fafc;
-      gap: 12px;
-      z-index: 1;
-      pointer-events: none;
-      transition: opacity 0.3s ease;
+      padding: 16px;
     }
-    .spinner {
-      width: 34px;
-      height: 34px;
-      border: 3px solid rgba(255, 255, 255, 0.15);
-      border-top-color: #10b981;
-      border-radius: 50%;
-      animation: spin 0.8s linear infinite;
-    }
-    @keyframes spin {
-      to { transform: rotate(360deg); }
-    }
-    iframe {
-      position: relative;
-      z-index: 2;
+    .modal-bg.open { display: flex; }
+    .modal-box {
+      background: #fff;
+      border-radius: var(--radius);
+      padding: 24px;
       width: 100%;
-      height: 100%;
-      border: none;
-      display: block;
+      max-width: 350px;
+      box-shadow: var(--shadow-md);
     }
   </style>
 </head>
 <body>
-  <div class="loader" id="loader">
-    <div class="spinner"></div>
-    <div style="font-size: 0.9rem; font-weight: 600;">Loading Live Loan Statement...</div>
+
+<div class="hero">
+  <div class="hero-inner">
+    <div>
+      <div class="brand-tag">● Live Loan Statement • 20th Monthly Cycle</div>
+      <h1>Loan Principal & 2 Rs Interest Statement</h1>
+      <p>Total Principal: ₹4,10,500 (₹3,50,000 + ₹60,500) • 28-Month Schedule (20 Jan 2026 – 20 Apr 2028)</p>
+    </div>
+
+    <div class="mode-pill">
+      <span id="modeBadge" class="mode-label">Verified Statement (Read-Only)</span>
+      <button id="toggleModeBtn" class="btn-emerald btn-sm" style="display:none;" onclick="handleModeToggle()">Borrower Login</button>
+    </div>
   </div>
+</div>
 
-  <iframe
-    id="appFrame"
-    src="https://script.google.com/macros/s/AKfycbzmFweQN69bv9LyNf6ZdYZhmWNZh5iZ1kDa4FjelLChmCgkx3rnqwTIAExoi79ff7Tgww/exec"
-    allow="clipboard-write"
-    onload="document.getElementById('loader').style.opacity = '0';">
-  </iframe>
+<main class="container">
 
-  <script>
-    (function () {
-      const params = new URLSearchParams(window.location.search);
-      if (params.get("mode") === "edit") {
-        const frame = document.getElementById("appFrame");
-        frame.src = "https://script.google.com/macros/s/AKfycbzmFweQN69bv9LyNf6ZdYZhmWNZh5iZ1kDa4FjelLChmCgkx3rnqwTIAExoi79ff7Tgww/exec?mode=edit";
+  <section class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-top"><span>Total Loan Given</span><span>Jan 2026</span></div>
+      <div class="kpi-val">₹4,10,500</div>
+      <div class="kpi-desc">₹3,50,000 base + ₹60,500 addition</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-top"><span>Total Principal Paid</span><span class="c-emerald" id="kpiPct">0%</span></div>
+      <div class="kpi-val c-emerald" id="kpiPaid">Loading...</div>
+      <div class="kpi-desc">Sum of all 20th principal payments</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-top"><span>Remaining Principal</span><span>Balance</span></div>
+      <div class="kpi-val c-indigo" id="kpiRemaining">Loading...</div>
+      <div class="kpi-desc">Next month's 2% interest runs on this</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-top"><span>Total 2 Rs Interest</span><span>Accrued</span></div>
+      <div class="kpi-val c-amber" id="kpiInterest">Loading...</div>
+      <div class="kpi-desc" id="kpiIntSub">Calculated only after payment is logged</div>
+    </div>
+  </section>
+
+  <section class="explainer-card">
+    <div class="step-box">
+      <div class="step-num">1</div>
+      <div>
+        <h4>Interest Appears Only When Payment Is Logged</h4>
+        <p>Future months stay blank (<strong>—</strong>) until their 20th payment is recorded—so no unpaid future interest is shown early.</p>
+      </div>
+    </div>
+    <div class="step-box">
+      <div class="step-num">2</div>
+      <div>
+        <h4>Month 1 (Jan): 2% on Opening ₹4,10,500</h4>
+        <p>When ₹15,000 is paid on 20 Jan, Jan's 2% interest (<strong>₹8,210</strong>) is recorded and remaining principal drops to <strong>₹3,95,500</strong>.</p>
+      </div>
+    </div>
+    <div class="step-box">
+      <div class="step-num">3</div>
+      <div>
+        <h4>Month 2 (Feb): 2% on Reduced ₹3,95,500</h4>
+        <p>When February's payment is logged on 20 Feb, Feb's 2% interest is calculated only on the reduced <strong>₹3,95,500</strong> balance (<strong>₹7,910</strong>).</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="progress-card">
+    <div class="progress-head">
+      <span>Principal Repayment Progress</span>
+      <span id="progressText">Syncing statement...</span>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+    </div>
+  </section>
+
+  <section id="borrowerToolbar" class="borrower-bar">
+    <div>
+      <strong style="color:var(--emerald)">Borrower Edit Mode Unlocked</strong>
+      <div style="font-size:0.8rem; color:var(--ink-soft);">Enter the principal paid on the 20th of each month below, then click <strong>Save Changes</strong>.</div>
+      <div id="statusMsg" style="font-size:0.8rem; font-weight:700; color:var(--emerald); margin-top:4px;"></div>
+    </div>
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      <button id="saveBtn" class="btn-emerald" onclick="saveToSheet()">Save Changes</button>
+    </div>
+  </section>
+
+  <section class="charts-grid">
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-title">Remaining Principal & Monthly 2 Rs Interest</div>
+          <div class="card-sub">Updates each time a 20th payment is recorded</div>
+        </div>
+      </div>
+      <div class="chart-wrap"><canvas id="trendChart"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-title">Overall Position</div>
+          <div class="card-sub">Principal Paid vs. Remaining vs. Interest Accrued</div>
+        </div>
+      </div>
+      <div class="chart-wrap"><canvas id="doughnutChart"></canvas></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <div>
+        <div class="card-title">28-Month Repayment & Interest Ledger (20th of Every Month)</div>
+        <div class="card-sub">Interest (2% on Opening Principal) is calculated once that month's payment is recorded.</div>
+      </div>
+      <button class="btn-light btn-sm" onclick="loadFromSheet()">↻ Refresh</button>
+    </div>
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Payment Date</th>
+            <th>Opening Principal</th>
+            <th>Principal Paid (20th)</th>
+            <th>Remaining Principal</th>
+            <th>That Month's 2 Rs Int. (2%)</th>
+            <th>Notes</th>
+          </tr>
+        </thead>
+        <tbody id="ledgerBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+</main>
+
+<!-- PIN Modal -->
+<div id="pinModal" class="modal-bg">
+  <div class="modal-box">
+    <h3 style="font-size:1.05rem; font-weight:800;">Borrower Login</h3>
+    <p style="font-size:0.82rem; color:var(--ink-soft); margin:6px 0 14px;">Enter your PIN to unlock editing.</p>
+    <input type="password" id="pinInput" maxlength="8" placeholder="Enter PIN" style="width:100%" onkeydown="if(event.key==='Enter') submitPin()" />
+    <div id="pinError" style="color:var(--rose); font-size:0.78rem; margin-top:6px;"></div>
+    <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:16px;">
+      <button class="btn-light" onclick="closePinModal()">Cancel</button>
+      <button id="pinSubmitBtn" class="btn-emerald" onclick="submitPin()">Unlock</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const API_URL = "https://script.google.com/macros/s/AKfycbzmFweQN69bv9LyNf6ZdYZhmWNZh5iZ1kDa4FjelLChmCgkx3rnqwTIAExoi79ff7Tgww/exec";
+  const ALLOW_EDIT = (new URLSearchParams(window.location.search).get("mode") === "edit");
+
+  const INITIAL_PRINCIPAL = 410500;
+  const INTEREST_RATE = 0.02;
+
+  function buildEmpty28Months() {
+    const names = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    const arr = [];
+    for (let i = 0; i < 28; i++) {
+      arr.push({
+        date: `20 ${names[i % 12]} ${2026 + Math.floor(i / 12)}`,
+        paid: 0,
+        note: ""
+      });
+    }
+    return arr;
+  }
+
+  let state = { months: buildEmpty28Months(), isBorrower: false, verifiedPin: "" };
+  let trendChart = null, doughnutChart = null;
+
+  function formatINR(n) { return "₹" + Math.round(n).toLocaleString("en-IN"); }
+
+  function computeLedger() {
+    let opening = INITIAL_PRINCIPAL;
+    let accruedInterestTotal = 0;
+    let paidMonthsCount = 0;
+
+    const rows = state.months.map((m) => {
+      const paid = Math.min(opening, Math.max(0, Number(m.paid) || 0));
+      const hasPayment = paid > 0;
+      const remaining = Math.max(0, opening - paid);
+      const monthInterest = hasPayment ? Math.round(opening * INTEREST_RATE) : 0;
+
+      if (hasPayment) {
+        accruedInterestTotal += monthInterest;
+        paidMonthsCount += 1;
       }
-    })();
-  </script>
+
+      const row = {
+        date: m.date,
+        opening,
+        paid,
+        remaining,
+        monthInterest,
+        hasPayment,
+        note: m.note || ""
+      };
+      opening = remaining;
+      return row;
+    });
+
+    return { rows, accruedInterestTotal, paidMonthsCount };
+  }
+
+  function render() {
+    const { rows, accruedInterestTotal, paidMonthsCount } = computeLedger();
+    const last = rows[rows.length - 1];
+    const totalPaid = rows.reduce((s, r) => s + r.paid, 0);
+    const pct = ((totalPaid / INITIAL_PRINCIPAL) * 100).toFixed(1);
+
+    document.getElementById("kpiPaid").textContent = formatINR(totalPaid);
+    document.getElementById("kpiPct").textContent = pct + "%";
+    document.getElementById("kpiRemaining").textContent = formatINR(last.remaining);
+    document.getElementById("kpiInterest").textContent = formatINR(accruedInterestTotal);
+    document.getElementById("kpiIntSub").textContent = paidMonthsCount > 0
+      ? `Across ${paidMonthsCount} paid month(s)`
+      : "No payments logged yet";
+
+    document.getElementById("progressText").textContent = `${formatINR(totalPaid)} of ${formatINR(INITIAL_PRINCIPAL)} repaid (${pct}%)`;
+    document.getElementById("progressFill").style.width = Math.min(100, pct) + "%";
+
+    const badge = document.getElementById("modeBadge");
+    const btn = document.getElementById("toggleModeBtn");
+    const toolbar = document.getElementById("borrowerToolbar");
+
+    if (ALLOW_EDIT) {
+      btn.style.display = "inline-block";
+      badge.textContent = state.isBorrower ? "Borrower Edit Mode" : "Admin Ready (Read-Only)";
+      btn.textContent = state.isBorrower ? "Done Editing" : "Borrower Login";
+      btn.className = (state.isBorrower ? "btn-ghost" : "btn-emerald") + " btn-sm";
+      toolbar.classList.toggle("open", state.isBorrower);
+    } else {
+      btn.style.display = "none";
+      badge.textContent = "Verified Statement (Read-Only)";
+      toolbar.classList.remove("open");
+    }
+
+    const canEdit = ALLOW_EDIT && state.isBorrower;
+    const tbody = document.getElementById("ledgerBody");
+    tbody.innerHTML = "";
+
+    rows.forEach((r, idx) => {
+      const tr = document.createElement("tr");
+      tr.className = r.hasPayment ? "row-paid" : "row-future";
+
+      const paidCell = canEdit
+        ? `<input type="number" min="0" step="500" value="${r.paid}" onchange="updatePaid(${idx}, this.value)" />`
+        : (r.hasPayment ? `<span class="pill-paid">${formatINR(r.paid)}</span>` : "—");
+
+      const interestCell = r.hasPayment
+        ? `<strong class="c-amber">${formatINR(r.monthInterest)}</strong>`
+        : "—";
+
+      const noteCell = canEdit
+        ? `<input type="text" placeholder="Note..." value="${r.note.replace(/"/g, '"')}" onchange="updateNote(${idx}, this.value)" />`
+        : `<span>${r.note || "—"}</span>`;
+
+      tr.innerHTML = `
+        <td><strong>${r.date}</strong></td>
+        <td>${formatINR(r.opening)}</td>
+        <td>${paidCell}</td>
+        <td><strong>${formatINR(r.remaining)}</strong></td>
+        <td>${interestCell}</td>
+        <td>${noteCell}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+
+    updateCharts(rows, totalPaid, last.remaining, accruedInterestTotal);
+  }
+
+  function updatePaid(i, v) {
+    state.months[i].paid = Math.max(0, Number(v) || 0);
+    render();
+  }
+  function updateNote(i, v) { state.months[i].note = v.trim(); }
+  function setStatus(msg, err = false) {
+    const el = document.getElementById("statusMsg");
+    if (!el) return;
+    el.style.color = err ? "var(--rose)" : "var(--emerald)";
+    el.textContent = msg;
+  }
+
+  function updateCharts(rows, paid, rem, intTotal) {
+    const paidRows = rows.filter(r => r.hasPayment);
+    const chartRows = paidRows.length > 0 ? paidRows : rows.slice(0, 6);
+
+    const ctx1 = document.getElementById("trendChart").getContext("2d");
+    if (trendChart) trendChart.destroy();
+    trendChart = new Chart(ctx1, {
+      data: {
+        labels: chartRows.map(r => r.date),
+        datasets: [
+          {
+            type: "bar",
+            label: "Remaining Principal (₹)",
+            data: chartRows.map(r => r.remaining),
+            backgroundColor: "rgba(37, 99, 235, 0.18)",
+            borderColor: "#2563eb",
+            borderWidth: 1.5,
+            borderRadius: 6,
+            yAxisID: "y"
+          },
+          {
+            type: "line",
+            label: "Monthly 2 Rs Interest (₹)",
+            data: chartRows.map(r => r.monthInterest),
+            borderColor: "#d97706",
+            backgroundColor: "#d97706",
+            borderWidth: 2.5,
+            pointRadius: 4,
+            yAxisID: "y1"
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+          y: { position: "left", beginAtZero: true, ticks: { callback: v => "₹" + (v / 1000) + "k" } },
+          y1: { position: "right", beginAtZero: true, grid: { drawOnChartArea: false }, ticks: { callback: v => "₹" + v.toLocaleString("en-IN") } }
+        }
+      }
+    });
+
+    const ctx2 = document.getElementById("doughnutChart").getContext("2d");
+    if (doughnutChart) doughnutChart.destroy();
+    doughnutChart = new Chart(ctx2, {
+      type: "doughnut",
+      data: {
+        labels: ["Principal Paid", "Remaining Principal", "2 Rs Interest Accrued"],
+        datasets: [{
+          data: [paid, rem, intTotal],
+          backgroundColor: ["#10b981", "#2563eb", "#f59e0b"],
+          borderWidth: 2,
+          borderColor: "#ffffff"
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { position: "bottom" } }
+      }
+    });
+  }
+
+  function handleModeToggle() {
+    if (!ALLOW_EDIT) return;
+    if (state.isBorrower) { state.isBorrower = false; render(); return; }
+    document.getElementById("pinInput").value = "";
+    document.getElementById("pinError").textContent = "";
+    document.getElementById("pinModal").classList.add("open");
+    document.getElementById("pinInput").focus();
+  }
+  function closePinModal() {
+    document.getElementById("pinModal").classList.remove("open");
+  }
+
+  async function submitPin() {
+    const val = document.getElementById("pinInput").value.trim();
+    if (!val) return;
+    // Validate PIN against server by sending a lightweight verification or saving on submit
+    state.verifiedPin = val;
+    state.isBorrower = true;
+    closePinModal();
+    render();
+  }
+
+  async function saveToSheet() {
+    const btn = document.getElementById("saveBtn");
+    btn.disabled = true;
+    setStatus("Saving to Google Sheet...");
+    try {
+      const res = await fetch(API_URL, {
+        method: "POST",
+        body: JSON.stringify({ months: state.months, pin: state.verifiedPin })
+      });
+      const data = await res.json();
+      btn.disabled = false;
+      if (data.status === "ok") {
+        setStatus("Saved! Both your sheet and lender link are updated.");
+      } else {
+        setStatus(data.message || "Incorrect PIN — changes were not saved.", true);
+      }
+    } catch (err) {
+      btn.disabled = false;
+      setStatus("Save error: " + err.message, true);
+    }
+  }
+
+  async function loadFromSheet() {
+    try {
+      const res = await fetch(API_URL + "?t=" + Date.now());
+      const data = await res.json();
+      if (Array.isArray(data.months) && data.months.length > 0) {
+        state.months = data.months;
+      }
+    } catch (e) {
+      console.error(e);
+    }
+    render();
+  }
+
+  window.addEventListener("DOMContentLoaded", () => {
+    if (ALLOW_EDIT) {
+      document.getElementById("toggleModeBtn").style.display = "inline-block";
+      document.getElementById("modeBadge").textContent = "Admin Ready (Read-Only)";
+    }
+    loadFromSheet();
+  });
+</script>
 </body>
 </html>
